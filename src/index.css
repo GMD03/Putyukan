@@ -1,16 +1,27 @@
 :root {
-  /* Putyukan Design System Colors */
+  /* Putyukan Design System Colors - Default to Light Mode */
+  --bg-color: #E2E8F0;
+  --panel-bg: #FFFFFF;
+  --input-bg: #F8FAFC;
+  --border-color: #CBD5E1;
+  
+  --primary-color: #7C3AED;
+  --primary-hover: #6D28D9;
+  
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-danger: #ef4444;
+}
+
+[data-theme="dark"] {
+  /* Putyukan Design System Colors - Dark Mode */
   --bg-color: #0B0A0C;
   --panel-bg: #1C1C1E;
   --input-bg: #121212;
   --border-color: #27272A;
   
-  --primary-color: #7C3AED;
-  --primary-hover: #6D28D9;
-  
   --text-primary: #FFFFFF;
   --text-secondary: #A1A1AA;
-  --text-danger: #ef4444;
 }
 
 * {

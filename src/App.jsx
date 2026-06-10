@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import GenerativeMountainScene from './components/layout/GenerativeMountainScene';
+import Login_UI from './components/layout/Login_UI';
 import Navbar from './components/layout/Navbar';
 import LoginView from './views/LoginView';
 
@@ -23,11 +23,50 @@ const SettingsView = () => (
 function App() {
   // Temporary auth state
   const isAuthenticated = false; // Set to false to show login by default for now
+  
+  // Theme state
+  const [theme, setTheme] = React.useState('light'); // default to light to match new design base
+  
+  React.useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+  
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
 
   return (
     <BrowserRouter>
       <div style={{ position: 'relative', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <GenerativeMountainScene />
+        <Login_UI />
+        
+        {/* Theme Toggle Button - Floating top right */}
+        <button 
+          onClick={toggleTheme}
+          style={{
+            position: 'absolute',
+            top: '1rem',
+            right: '1rem',
+            zIndex: 100,
+            background: 'var(--panel-bg)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '50%',
+            width: '40px',
+            height: '40px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            color: 'var(--text-primary)',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+          }}
+          title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+        >
+          <span className="material-icons">
+            {theme === 'light' ? 'dark_mode' : 'light_mode'}
+          </span>
+        </button>
+
         {isAuthenticated && <Navbar />}
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column', zIndex: 10 }}>
           <Routes>

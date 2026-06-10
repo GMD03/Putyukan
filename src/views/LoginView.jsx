@@ -9,12 +9,12 @@ const LoginView = () => {
     <div className="login-view-container">
       <Card className="login-card" padding="large">
         <div className="login-header">
-          {/* Using a placeholder for the logo until provided */}
-          <div className="login-logo-placeholder">
-            <span style={{fontSize: '2rem'}}>🚌</span>
+          <div className="login-logo-container">
+            <img src="/Putyukan_Black (png).png" alt="Putyukan Logo" className="login-logo login-logo-light" />
+            <img src="/Putyukan_White (png).png" alt="Putyukan Logo" className="login-logo login-logo-dark" />
           </div>
           <h1 className="login-title">Welcome Back</h1>
-          <p className="login-subtitle">Sign in to Putyukan Desk</p>
+          <p className="login-subtitle">Sign In to Putyukan</p>
         </div>
 
         <form className="login-form" onSubmit={(e) => e.preventDefault()}>

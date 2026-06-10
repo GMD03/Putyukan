@@ -2,11 +2,11 @@ import React, { useRef, useEffect } from "react";
 import * as THREE from "three";
 
 /**
- * GenerativeMountainScene
+ * Login_UI
  * * Renders a solid, undulating mountain landscape.
  * * "No gaps" (wireframe: false) implementation.
  */
-export function GenerativeMountainScene() {
+export function Login_UI() {
   const mountRef = useRef(null);
   const lightRef = useRef(null);
 
@@ -41,20 +41,17 @@ export function GenerativeMountainScene() {
     // GEOMETRY
     const geometry = new THREE.PlaneGeometry(12, 8, 128, 128); 
 
-    // SHADER MATERIAL
+    // SHADER MATERIAL FOR POINTS
     const material = new THREE.ShaderMaterial({
-      side: THREE.DoubleSide,
-      wireframe: false,
       uniforms: {
         time: { value: 0 },
-        pointLightPosition: { value: new THREE.Vector3(0, 0, 5) },
-        // Changed color to match the purple theme
-        color: { value: new THREE.Color("#7C3AED") },
+        // Use a lighter color that works well in both light and dark modes
+        // or just white with transparency since it's a point cloud
+        color: { value: new THREE.Color(0xffffff) },
       },
       vertexShader: `
         uniform float time;
-        varying vec3 vNormal;
-        varying vec3 vPosition;
+        varying float vZ;
         
         // --- PERLIN NOISE FUNCTIONS ---
         vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -105,57 +102,50 @@ export function GenerativeMountainScene() {
         }
 
         void main() {
-            vNormal = normal;
-            vPosition = position;
+            float noiseFreq = 0.4;
+            float noiseAmp = 0.5;
             
-            // Reduced frequency and amplitude for a smoother, less noisy wave
-            float noiseFreq = 0.4; // original 0.8
-            float noiseAmp = 0.3;  // original 0.6
-            
-            // Layer 1: Base shape
+            // Generate displacement based on position and time
             float displacement = snoise(vec3(position.x * noiseFreq, position.y * noiseFreq - time * 0.2, 0.0)) * noiseAmp;
-            
-            // Layer 2: Detail
             displacement += snoise(vec3(position.x * noiseFreq * 2.0, position.y * noiseFreq * 2.0 - time * 0.2, 0.0)) * (noiseAmp * 0.5);
 
             vec3 newPosition = position + normal * displacement;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
+            
+            // Pass z height to fragment shader to control opacity/color
+            vZ = newPosition.z;
+            
+            vec4 mvPosition = modelViewMatrix * vec4(newPosition, 1.0);
+            
+            // Size attenuation based on distance
+            gl_PointSize = 4.0 * (1.0 / -mvPosition.z);
+            gl_Position = projectionMatrix * mvPosition;
         }
       `,
       fragmentShader: `
         uniform vec3 color;
-        uniform vec3 pointLightPosition;
-        varying vec3 vNormal;
-        varying vec3 vPosition;
+        varying float vZ;
         
         void main() {
-            vec3 normal = normalize(vNormal);
-            vec3 lightDir = normalize(pointLightPosition - vPosition);
+            // Make points circular
+            vec2 cxy = 2.0 * gl_PointCoord - 1.0;
+            float r = dot(cxy, cxy);
+            if (r > 1.0) discard;
             
-            float diffuse = max(dot(normal, lightDir), 0.0);
+            // Map height to opacity
+            float alpha = smoothstep(-0.5, 0.8, vZ) * 0.8 + 0.2;
             
-            float fresnel = 1.0 - dot(normal, vec3(0.0, 0.0, 1.0));
-            fresnel = pow(fresnel, 2.0);
-            
-            // Dimmer multiplier to blend better into the dark background
-            vec3 finalColor = color * diffuse * 0.7 + color * fresnel * 0.3;
-            
-            gl_FragColor = vec4(finalColor, 0.8); // slight transparency
+            // Adjust color slightly based on theme if needed, but a solid color with varying opacity usually looks best for dots
+            gl_FragColor = vec4(color, alpha);
         }
       `,
       transparent: true,
+      depthWrite: false, // helps with blending transparent particles
     });
 
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.rotation.x = -Math.PI / 2;
-    // Lowered it to sit at the bottom half like a wave floor
-    mesh.position.y = -1.5; 
-    scene.add(mesh);
-
-    const pointLight = new THREE.PointLight(0xffffff, 1, 100);
-    pointLight.position.set(0, 0, 5);
-    lightRef.current = pointLight;
-    scene.add(pointLight);
+    const particles = new THREE.Points(geometry, material);
+    particles.rotation.x = -Math.PI / 2;
+    particles.position.y = -1.0; // Adjusted for points to show properly
+    scene.add(particles);
 
     let frameId;
     const animate = (t) => {
@@ -172,28 +162,11 @@ export function GenerativeMountainScene() {
       renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
     };
 
-    const handleMouseMove = (e) => {
-        const x = (e.clientX / window.innerWidth) * 2 - 1;
-        const y = -(e.clientY / window.innerHeight) * 2 + 1;
-        const lightX = x * 5;
-        const lightY = y * 5;
-        const pos = new THREE.Vector3(lightX, 2, 2 - y * 2);
-        
-        if (lightRef.current) {
-            lightRef.current.position.copy(pos);
-        }
-        if (material.uniforms.pointLightPosition) {
-             material.uniforms.pointLightPosition.value = pos;
-        }
-    };
-
     window.addEventListener("resize", handleResize);
-    window.addEventListener("mousemove", handleMouseMove);
 
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener("resize", handleResize);
-      window.removeEventListener("mousemove", handleMouseMove);
       if (currentMount && renderer.domElement && currentMount.contains(renderer.domElement)) {
         currentMount.removeChild(renderer.domElement);
       }
@@ -206,4 +179,4 @@ export function GenerativeMountainScene() {
   return <div ref={mountRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 0, pointerEvents: 'none' }} />;
 }
 
-export default GenerativeMountainScene;
+export default Login_UI;
