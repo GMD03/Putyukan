@@ -6,7 +6,7 @@ import * as THREE from "three";
  * * Renders a solid, undulating mountain landscape.
  * * "No gaps" (wireframe: false) implementation.
  */
-export function Login_UI() {
+export function Login_UI({ theme }) {
   const mountRef = useRef(null);
   const lightRef = useRef(null);
 
@@ -45,9 +45,7 @@ export function Login_UI() {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         time: { value: 0 },
-        // Use a lighter color that works well in both light and dark modes
-        // or just white with transparency since it's a point cloud
-        color: { value: new THREE.Color(0xffffff) },
+        color: { value: new THREE.Color(theme === 'light' ? '#3B82F6' : '#ffffff') },
       },
       vertexShader: `
         uniform float time;
@@ -116,8 +114,8 @@ export function Login_UI() {
             
             vec4 mvPosition = modelViewMatrix * vec4(newPosition, 1.0);
             
-            // Size attenuation based on distance
-            gl_PointSize = 4.0 * (1.0 / -mvPosition.z);
+            // INCREASED SIZE attenuation based on distance
+            gl_PointSize = 8.0 * (1.0 / -mvPosition.z);
             gl_Position = projectionMatrix * mvPosition;
         }
       `,
@@ -131,16 +129,18 @@ export function Login_UI() {
             float r = dot(cxy, cxy);
             if (r > 1.0) discard;
             
-            // Map height to opacity
-            float alpha = smoothstep(-0.5, 0.8, vZ) * 0.8 + 0.2;
+            // Map height to opacity, INCREASED OPACITY base
+            float alpha = smoothstep(-0.5, 0.8, vZ) * 0.5 + 0.5;
             
-            // Adjust color slightly based on theme if needed, but a solid color with varying opacity usually looks best for dots
             gl_FragColor = vec4(color, alpha);
         }
       `,
       transparent: true,
       depthWrite: false, // helps with blending transparent particles
     });
+
+    // Save material ref to update color later
+    const materialRef = material;
 
     const particles = new THREE.Points(geometry, material);
     particles.rotation.x = -Math.PI / 2;
@@ -164,17 +164,19 @@ export function Login_UI() {
 
     window.addEventListener("resize", handleResize);
 
+    // Theme update effect
+    const currentMountRef = currentMount;
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener("resize", handleResize);
-      if (currentMount && renderer.domElement && currentMount.contains(renderer.domElement)) {
-        currentMount.removeChild(renderer.domElement);
+      if (currentMountRef && renderer.domElement && currentMountRef.contains(renderer.domElement)) {
+        currentMountRef.removeChild(renderer.domElement);
       }
       geometry.dispose();
       material.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [theme]); // Rebuild the scene with the correct color when theme changes
 
   return <div ref={mountRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 0, pointerEvents: 'none' }} />;
 }

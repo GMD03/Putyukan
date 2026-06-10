@@ -38,7 +38,7 @@ function App() {
   return (
     <BrowserRouter>
       <div style={{ position: 'relative', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <Login_UI />
+        <Login_UI theme={theme} />
         
         {/* Theme Toggle Button - Floating top right */}
         <button 
