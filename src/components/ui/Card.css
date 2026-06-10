@@ -1,0 +1,24 @@
+.card {
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-primary);
+  /* The screenshots show a very flat look with subtle inner border, or slight shadow */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.card-pad-none {
+  padding: 0;
+}
+
+.card-pad-small {
+  padding: 16px;
+}
+
+.card-pad-normal {
+  padding: 24px;
+}
+
+.card-pad-large {
+  padding: 32px;
+}

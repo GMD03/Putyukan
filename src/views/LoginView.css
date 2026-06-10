@@ -1,0 +1,80 @@
+.login-view-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100%;
+  flex: 1;
+  padding: 2rem;
+  z-index: 10; /* ensure it sits above the background */
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--panel-bg);
+  /* The screenshot shows a very slight gradient or glow at the top of the card sometimes, but flat is safer */
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05); /* very subtle border */
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.login-logo-placeholder {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.login-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+  color: var(--text-primary);
+}
+
+.login-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.login-submit-btn {
+  margin-top: 0.5rem;
+  padding: 12px;
+  font-size: 1rem;
+}
+
+.login-footer {
+  margin-top: 2.5rem;
+  text-align: center;
+}
+
+.secure-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin: 0 0 0.25rem 0;
+  text-transform: uppercase;
+}
+
+.managed-text {
+  font-size: 0.75rem;
+  color: rgba(161, 161, 170, 0.5); /* even dimmer secondary text */
+  margin: 0;
+}
